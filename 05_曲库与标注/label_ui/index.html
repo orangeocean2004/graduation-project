@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>听迹 · 音乐标注台</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script defer src="/assets/app.js"></script>
+</head>
+<body>
+<header><div class="bar">
+<div class="logo"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#186653"/><path d="M9 18v5m5-10v15m6-20v24m6-19v14m5-10v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>听迹</div>
+<span class="sub">音乐标注台</span>
+<div class="spacer"></div>
+<button id="user" class="soft" title="切换评分者">评分者 · 本人</button>
+<button id="stats">标注统计</button>
+<button id="files">导入与导出</button>
+</div></header>
+<div id="alert" role="alert" hidden></div>
+<main>
+<aside>
+<div class="filters">
+<div class="spread"><h2>曲目库</h2><span class="muted" id="count"></span></div>
+<label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="search" id="query" aria-label="搜索曲目" placeholder="搜索歌手、歌名或 ID  /"></label>
+<div id="pools" class="pills"><button value="chinese">华语流行</button><button value="instrumental">器乐候选</button><button value="all">全部</button></div>
+<div class="row"><select id="genre" aria-label="分类"><option value="">所有分类</option></select>
+<select id="status" aria-label="进度"><option value="">全部进度</option><option value="empty">未标注</option><option value="partial">标注中</option><option value="done">四项已填</option><option value="skip">已跳过</option></select></div>
+</div>
+<div id="list"></div>
+<div class="pager spread"><button id="prevPage">‹ 上页</button><span id="page"></span><button id="nextPage">下页 ›</button></div>
+</aside>
+<article>
+<div class="spread progress"><span id="progress">加载个人进度…</span><span id="saved" role="status"></span></div>
+<div id="empty" hidden><h2>没有匹配的曲目</h2><p>试试其他歌名，或者切换到全部曲库。</p><button id="reset">重置筛选</button></div>
+<div id="panel" hidden>
+<section id="now">
+<div class="art" aria-hidden="true"><div class="disc"></div><div class="sleeve">
+<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#ffdaad"/><circle cx="79" cy="42" r="21" fill="#f36e45"/><path fill="#a0b583" d="M0 60Q43 23 103 67L120 58V120H0Z"/><path fill="#417e71" d="M0 81Q32 85 78 62Q101 51 120 53V120H0Z"/><path fill="#15493f" d="M0 82Q27 60 76 93T130 83V120H0Z"/><path d="M88 68q-48 13-19 25t-9 27H33q55-11 25-24T88 68" fill="#fae7bc"/><path stroke="#fff" stroke-width="1.5" d="M12 13h26m-26 4h16"/></svg>
+</div></div>
+<div class="info">
+<div class="kicker" id="duration"></div>
+<h1 id="title"></h1><div id="artist"></div><div id="album"></div>
+<div class="links"><a id="spotify" target="_blank" rel="noopener noreferrer">Spotify 曲目页 ↗</a><button id="audioBtn">选择本地音频</button></div>
+<input type="file" accept="audio/*" id="audioInput" hidden>
+</div>
+</section>
+<div id="player" hidden><span id="fileName"></span><audio controls></audio></div>
+<section class="rating">
+<div class="spread"><h2>场景评分</h2><div id="dots"></div></div>
+<div id="legend">用 <kbd>0</kbd> <kbd>1</kbd> <kbd>2</kbd> 打分，<kbd>?</kbd> 表示未知。再点一次可取消。</div>
+<div id="scenes"></div>
+</section>
+<section class="extra">
+<div class="spread"><h2>曲目补充</h2><span class="muted">选填 · 听完整首再确认无人声</span></div>
+<div class="details" id="details"></div>
+<input id="note" placeholder="备注，如版本差异或判断依据" maxlength="1000" aria-label="备注">
+</section>
+<div class="actions">
+<button id="prev">← 上一首</button><button id="skip" title="将未评分曲目标为不熟悉，保留已有评分">不熟悉，跳过</button>
+<div class="spacer"></div><button class="primary" id="next">下一首 →</button>
+</div>
+</div>
+</article>
+</main>
+<dialog id="modal"><div class="spread"><h2 id="modalTitle"></h2><button id="close" aria-label="关闭">×</button></div>
+<div id="statsView" hidden><p>当前评分者在整个 Spotify 曲库的记录</p><div id="sum"></div><table><thead><tr><th>场景</th><th>0 分</th><th>1 分</th><th>2 分</th><th>未知</th></tr></thead><tbody id="counts"></tbody></table><p>四项已填包含未知。有效评分只统计 0、1、2 分。</p></div>
+<div id="userView" hidden><p>输入新名称，或选择已有评分者。场景评分独立保存。</p><form id="userForm"><input id="name" list="names" maxlength="32" required aria-label="评分者名称"><datalist id="names"></datalist><button class="primary">切换评分者</button></form></div>
+<div id="filesView" hidden><h3>导出我的标注</h3><p>包含所有已填写的曲目，不受当前筛选影响。</p>
+<div class="row"><a class="button" id="json">下载 JSON</a><a class="button" id="csv">下载 CSV</a></div>
+<h3>从项目评分表导入</h3><p>先保存 Excel。仅读取所选表的已填行，归入当前评分者。冲突行会跳过，原表保持不变。</p>
+<select id="book" aria-label="项目表格"><option value="0">华语歌曲评分表.xlsx</option><option value="1">全曲库分类与纯音乐候选.xlsx</option></select><button id="import" class="primary">导入标注</button><p id="result" role="status"></p>
+</div>
+</dialog>
+</body></html>
